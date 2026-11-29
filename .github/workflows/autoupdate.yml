@@ -26,22 +26,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Resolve latest release + dmg sha256
+      - name: Resolve latest release
         id: latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: anishfyi/${{ matrix.cask }}
+          REPO: velofy/${{ matrix.cask }}
         run: |
           set -euo pipefail
           TAG="$(gh release view -R "$REPO" --json tagName --jq .tagName)"
-          VER="${TAG#v}"
-          ASSET=$(gh release view -R "$REPO" --json assets --jq \
-            ".assets[].name" | grep -iE "dmg$" | head -1)
-          URL="https://github.com/${REPO}/releases/download/${TAG}/${ASSET}"
-          SHA=$(curl -fsSL "$URL" | sha256sum | cut -d' ' -f1)
-          echo "version=$VER" >>"$GITHUB_OUTPUT"
-          echo "sha=$SHA" >>"$GITHUB_OUTPUT"
-          echo "asset=$ASSET" >>"$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >>"$GITHUB_OUTPUT"
 
       - name: Compare with the cask
         id: diff
@@ -58,25 +51,34 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.latest.outputs.version }}
-          SHA: ${{ steps.latest.outputs.sha }}
         run: |
           set -euo pipefail
           git config user.name "tap-bot"
           git config user.email "actions@users.noreply.github.com"
           git checkout -b "bump-${{ matrix.cask }}-${VERSION}"
-          # replace the version line and EVERY sha256 line in one pass
+          # Bump the version, then give each sha256 the checksum of the url that follows it,
+          # so on_arm and on_intel blocks each get their own asset's hash.
           python3 - <<PY
-          import re, pathlib
+          import hashlib, re, pathlib, urllib.request
           p = pathlib.Path("Casks/${{ matrix.cask }}.rb")
-          src = p.read_text()
-          src = re.sub(r'version "[^"]+"', 'version "${VERSION}"', src, count=1)
-          src = re.sub(r'sha256 "[^"]+"', 'sha256 "${SHA}"', src)
-          p.write_text(src)
+          src = re.sub(r'version "[^"]+"', 'version "${VERSION}"', p.read_text(), count=1)
+          out, pos = [], 0
+          for m in re.finditer(r'sha256 "[^"]+"', src):
+              url = re.search(r'url "([^"]+)"', src[m.end():]).group(1).replace("#{version}", "${VERSION}")
+              h = hashlib.sha256()
+              with urllib.request.urlopen(url) as r:
+                  for chunk in iter(lambda: r.read(1 << 20), b""):
+                      h.update(chunk)
+              print(url, h.hexdigest())
+              out += [src[pos:m.start()], f'sha256 "{h.hexdigest()}"']
+              pos = m.end()
+          out.append(src[pos:])
+          p.write_text("".join(out))
           PY
           git add Casks/${{ matrix.cask }}.rb
           git commit -q -m "bump(${{ matrix.cask }}): ${VERSION}"
           git push -f origin "bump-${{ matrix.cask }}-${VERSION}"
           gh pr create --fill --head "bump-${{ matrix.cask }}-${VERSION}" \
             --title "bump(${{ matrix.cask }}): ${VERSION}" \
-            --body "Automated: new upstream release ${VERSION} (asset ${{ steps.latest.outputs.asset }}, sha \`${SHA}\`)." \
+            --body "Automated: new upstream release ${VERSION}. Each sha256 recomputed from its own release asset." \
             || true
