@@ -1,13 +1,13 @@
 cask "troy" do
-  version "0.1.5"
+  version "1.1"
 
   on_arm do
-    sha256 "3904cc44554e4e5103cecc5d02f6a72fe01d528ebfb4d537bbea249198c73a1f"
+    sha256 "2d516b90313d42d1a9e0a6cfa456a17fa5e96cbdf3bb28769927a6847d0ad83e"
 
     url "https://github.com/velofy/troy/releases/download/v#{version}/Troy-mac-arm64.dmg"
   end
   on_intel do
-    sha256 "d290878d3881c7420dabaf2cab752e6eae2a0657555c1e0b216033fb518ba812"
+    sha256 "868f20854ecc066c646017a04474d064784a053200dd66e06806bdd18a3f46f9"
 
     url "https://github.com/velofy/troy/releases/download/v#{version}/Troy-mac-x64.dmg"
   end
