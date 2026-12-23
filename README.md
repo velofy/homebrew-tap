@@ -21,10 +21,21 @@ brew trust --cask velofy/tap/troy   # just this one cask
 brew trust velofy/tap               # or the whole tap
 ```
 
-Both of these casks install apps that are ad-hoc signed but not notarised by Apple,
-and both clear the quarantine flag after installing so the first launch works
+These casks install apps that are not notarised by Apple, and
+they clear the quarantine flag after installing so the first launch works
 without the Control-click dance. That is the trade worth being explicit about:
 you are trusting the source directly rather than trusting Apple's review of it.
+
+## Fastdive
+
+A voice companion that sees your screen and does what you say.
+[Source](https://github.com/velofy/fastdive) · [Site](https://fastdive.velofy.co/).
+
+```sh
+brew install --cask velofy/tap/fastdive
+```
+
+Apple silicon. Needs macOS 26 (Tahoe) or later.
 
 ## Troy
 
