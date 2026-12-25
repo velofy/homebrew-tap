@@ -52,7 +52,7 @@ Apple silicon and Intel, picked automatically. Needs macOS 12 (Monterey) or late
 ## Pawse
 
 The pomeranian that makes you take breaks.
-[Source](https://github.com/velofy/pawse) · [Docs](https://velofy.co/pawse/).
+[Source](https://github.com/velofy/pawse) · [Docs](https://github.com/velofy/pawse).
 
 ```sh
 brew install --cask pawse
