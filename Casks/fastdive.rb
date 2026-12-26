@@ -1,6 +1,6 @@
 cask "fastdive" do
-  version "1.9.0"
-  sha256 "0591f037a3f307c650481e486f959ebd0ba388c1d255dea0d038cb7b67433bea"
+  version "1.9.1"
+  sha256 "e5e26d8d46463f27f729d92cd68a14f43aee867e8181289b9043a8c1053c1138"
 
   url "https://github.com/velofy/fastdive/releases/download/v#{version}/Fastdive-mac.dmg"
   name "Fastdive"
